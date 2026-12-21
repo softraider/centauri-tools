@@ -4,6 +4,8 @@ Android app for 3D printers running **Klipper + Moonraker**, made first of all f
 **Elegoo Centauri Carbon with [OpenCentauri COSMOS](https://github.com/OpenCentauri/cosmos)**
 firmware and the **CANVAS** multi-colour unit. Any other Moonraker printer works too.
 
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support%20the%20project-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/softraider)
+
 [Українська версія нижче](#українською)
 
 <p>
@@ -73,6 +75,12 @@ except requests to your own printer and Spoolman.
 з телефону, слоти CANVAS і котушки Spoolman, історія друку, сповіщення у фоні.
 Не дає запустити файл, нарізаний для заводської прошивки Elegoo, і перед друком просить підтвердити,
 що пластина порожня.
+
+## Support / Підтримка
+
+If the app is useful to you, you can buy me a coffee on [Ko-fi](https://ko-fi.com/softraider). Thank you!
+
+Якщо застосунок вам знадобився, можна підтримати проєкт на [Ko-fi](https://ko-fi.com/softraider). Дякую!
 
 ## License
 
