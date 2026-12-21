@@ -26,7 +26,7 @@ class FakePrinter(var job: String = "printing") {
     @Volatile var socket: WebSocket? = null
     var klippy = "ready"
     var gcodeBody = "; start\nPRINT_START EXTRUDER=245 BED=75 TOOL=0\nG1 X1\n"
-    val file = "canvas_mount_PETG_2h17m.gcode"
+    val file = "phone_stand_PETG.gcode"
 
     val objects = mapOf(
         "webhooks" to """{"state":"ready"}""",
@@ -67,10 +67,10 @@ class FakePrinter(var job: String = "printing") {
             .put("heater_bed", JSONObject().put("temperatures", JSONArray((0..1100).map { if (it < 250) 25.0 else minOf(75.0, 25 + (it - 250) * 0.3) })))
         "server.gcode_store" -> JSONObject().put("gcode_store", JSONArray().put(JSONObject().put("type", "command").put("message", "G28")).put(JSONObject().put("type", "response").put("message", "// Purging 30mm of filament")))
         "server.files.metadata" -> meta(p!!.getString("filename"), 2.28)
-        "server.files.get_directory" -> JSONObject().put("dirs", JSONArray().put(JSONObject().put("dirname", "rack10")).put(JSONObject().put("dirname", ".thumbs")))
-            .put("files", JSONArray().put(meta(file, 2.28)).put(meta("drawer_divider_test.gcode", 0.6)).put(meta("soyo_ceiling ears.gcode", 5.1)))
+        "server.files.get_directory" -> JSONObject().put("dirs", JSONArray().put(JSONObject().put("dirname", "tools")).put(JSONObject().put("dirname", ".thumbs")))
+            .put("files", JSONArray().put(meta(file, 2.28)).put(meta("cable_clips.gcode", 0.6)).put(meta("drawer_divider_x4.gcode", 5.1)))
         "server.history.list" -> JSONObject().put("jobs", JSONArray(listOf("completed", "cancelled", "klippy_shutdown", "completed").mapIndexed { i, st ->
-            JSONObject().put("job_id", "$i").put("filename", "part_$i.gcode").put("status", st).put("start_time", 1766000000 - i * 90000).put("print_duration", 5400 * (i + 1)).put("filament_used", 9100).put("exists", true).put("metadata", meta("part_$i.gcode", 1.0))
+            JSONObject().put("job_id", "$i").put("filename", "${listOf("benchy", "hook", "lid", "gear")[i]}.gcode").put("status", st).put("start_time", 1766000000 - i * 90000).put("print_duration", 5400 * (i + 1)).put("filament_used", 9100).put("exists", true).put("metadata", meta("${listOf("benchy", "hook", "lid", "gear")[i]}.gcode", 1.0))
         }))
         "server.history.totals" -> JSONObject().put("job_totals", JSONObject().put("total_jobs", 37).put("total_print_time", 412000).put("total_filament_used", 1893000))
         else -> "ok"

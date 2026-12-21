@@ -139,7 +139,7 @@ private fun Welcome(onSave: (PrinterProfile) -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp), Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
         Text(stringResource(R.string.welcome), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.welcome_text), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(host, { host = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.p_host)) }, placeholder = { Text("192.168.8.20") })
+        OutlinedTextField(host, { host = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.p_host)) }, placeholder = { Text("192.168.1.50") })
         Button({ onSave(PrinterProfile("Centauri Carbon", host.trim())) }, Modifier.fillMaxWidth().height(52.dp), enabled = parseBase(host) != null) { Text(stringResource(R.string.connect)) }
     }
 }

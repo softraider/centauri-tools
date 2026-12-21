@@ -86,11 +86,11 @@ class LogicTest {
     @Test fun uploadsFile() = runBlocking {
         val data = "G28\n".repeat(50_000).toByteArray()
         var last = 0f
-        m.upload("деталь 1.gcode", "rack10", data.size.toLong(), { data.inputStream() }) { last = it }
+        m.upload("деталь 1.gcode", "tools", data.size.toLong(), { data.inputStream() }) { last = it }
         assertEquals(1f, last, 0.001f)
         val body = fake.uploads.single()
         assertTrue(body.contains("деталь 1.gcode"))
-        assertTrue(body.contains("rack10"))
+        assertTrue(body.contains("tools"))
         assertTrue(body.contains("G28\nG28"))
     }
 
@@ -111,11 +111,11 @@ class LogicTest {
     }
 
     @Test fun webcamUrls() {
-        val x = Moonraker(parseBase("192.168.8.20")!!, "", scope)
-        assertEquals("http://192.168.8.20:8080/stream", x.camUrl(":8080/stream"))
-        assertEquals("http://192.168.8.20:8080/stream", x.camUrl("http://127.0.0.1:8080/stream"))
-        assertEquals("http://192.168.8.20:8080/stream", x.camUrl("http://192.168.8.20:8080/stream"))
-        assertEquals("http://192.168.8.20/webcam/?action=stream", x.camUrl("/webcam/?action=stream"))
+        val x = Moonraker(parseBase("192.168.1.50")!!, "", scope)
+        assertEquals("http://192.168.1.50:8080/stream", x.camUrl(":8080/stream"))
+        assertEquals("http://192.168.1.50:8080/stream", x.camUrl("http://127.0.0.1:8080/stream"))
+        assertEquals("http://192.168.1.50:8080/stream", x.camUrl("http://192.168.1.50:8080/stream"))
+        assertEquals("http://192.168.1.50/webcam/?action=stream", x.camUrl("/webcam/?action=stream"))
     }
 
     @Test fun laneScripts() {

@@ -1,8 +1,79 @@
 # Centauri Tools
-Android client for Klipper/Moonraker printers, tuned for the Centauri Carbon on COSMOS with CANVAS (AFC) and Spoolman.
 
-- `./build.sh` – signed release APK in `app/build/outputs/apk/release/`
-- `./build.sh testDebugUnitTest lintDebug` – tests against a fake printer; screenshots land in `app/build/shots`
-- `python3 strings.py` – regenerates the English and Ukrainian texts
-- `keystore/` – signing key. Keep a backup: without it, updates cannot be installed over the existing app.
-- JDK, Gradle and Android SDK live in `/work/android-toolchain`
+Android app for 3D printers running **Klipper + Moonraker**, made first of all for the
+**Elegoo Centauri Carbon with [OpenCentauri COSMOS](https://github.com/OpenCentauri/cosmos)**
+firmware and the **CANVAS** multi-colour unit. Any other Moonraker printer works too.
+
+[Українська версія нижче](#українською)
+
+<p>
+<img src="docs/1_dashboard.png" width="200"> <img src="docs/2_control.png" width="200">
+<img src="docs/3_files.png" width="200"> <img src="docs/4_filament.png" width="200">
+</p>
+
+## Download
+
+Get the APK from [Releases](../../releases/latest), open it on the phone and allow the install
+(Android 8 or newer). Enter the address you use to open Mainsail or Fluidd, e.g. `192.168.1.50`.
+The phone has to be on the same network as the printer (or reach it over a VPN).
+
+## Features
+
+- **Printer**: live camera (MJPEG, full screen with zoom), progress, layer, time left and finish time,
+  15-minute temperature chart, pause / resume / cancel, skip a single object,
+  speed, flow and Z offset while printing, fans and lights
+- **Control**: jog X/Y/Z, homing, preheat presets, extrude / retract, macros with favourites, G-code console,
+  emergency stop
+- **Files**: thumbnails, folders, search, upload G-code from the phone, start a print
+- **Filament**: CANVAS / AFC lanes (load, remove, assign a spool) and [Spoolman](https://github.com/Donkie/Spoolman)
+  spools with remaining weight
+- **History** with totals
+- **Notifications** in the background: print finished, paused, error, CANVAS (AFC) error, Klipper stopped,
+  connection lost
+- Several printers, dark and light theme, **Ukrainian and English**
+
+### Safety checks for the Centauri Carbon
+
+- Refuses to start G-code sliced for the stock Elegoo firmware (`M729` / `M8213`), which makes COSMOS
+  do an emergency stop.
+- Warns when a tool the file needs has no filament in the CANVAS.
+- Printing, homing all axes and changing filament in the nozzle ask you to confirm the plate is empty.
+- Every command that cannot be undone asks first.
+
+<p>
+<img src="docs/1b_chart.png" width="200"> <img src="docs/3d_sheet_look.png" width="200">
+<img src="docs/5_history.png" width="200"> <img src="docs/7_en.png" width="200">
+</p>
+
+## Building
+
+JDK 21 and the Android SDK (platform 37.2, build-tools 37.0.0) are needed; `build.sh` expects them in
+`/work/android-toolchain`, change the paths there for your machine.
+
+```
+./build.sh                          # signed release APK (needs keystore/), else unsigned
+./build.sh testDebugUnitTest        # tests against a fake Moonraker, screenshots in app/build/shots
+python3 strings.py                  # regenerates the English and Ukrainian texts
+```
+
+Kotlin, Jetpack Compose, OkHttp. No analytics, no ads, nothing leaves your network
+except requests to your own printer and Spoolman.
+
+## Українською
+
+Застосунок для Android для 3D-принтерів на **Klipper + Moonraker**, зроблений насамперед для
+**Elegoo Centauri Carbon із прошивкою OpenCentauri COSMOS** і блока **CANVAS**.
+
+**Встановлення:** завантажте APK зі сторінки [Releases](../../releases/latest), відкрийте його на телефоні
+й дозвольте встановлення (Android 8 або новіший). Вкажіть адресу, за якою відкривається Mainsail,
+наприклад `192.168.1.50`. Телефон має бути в тій самій мережі, що й принтер (або під’єднаний через VPN).
+
+**Що вміє:** камера, хід друку й час завершення, графік температур, пауза і скасування, пропуск
+окремого об’єкта, швидкість і потік, рух осей, макроси й консоль, файли з мініатюрами та завантаженням
+з телефону, слоти CANVAS і котушки Spoolman, історія друку, сповіщення у фоні.
+Не дає запустити файл, нарізаний для заводської прошивки Elegoo, і перед друком просить підтвердити,
+що пластина порожня.
+
+## License
+
+[MIT](LICENSE)

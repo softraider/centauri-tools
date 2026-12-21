@@ -95,7 +95,7 @@ fun PrinterDialog(p: PrinterProfile?, canDelete: Boolean, onDismiss: () -> Unit,
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.p_name)) })
-                OutlinedTextField(host, { host = it }, singleLine = true, label = { Text(stringResource(R.string.p_host)) }, isError = host.isNotEmpty() && !hostOk, placeholder = { Text("192.168.8.20") })
+                OutlinedTextField(host, { host = it }, singleLine = true, label = { Text(stringResource(R.string.p_host)) }, isError = host.isNotEmpty() && !hostOk, placeholder = { Text("192.168.1.50") })
                 OutlinedTextField(sp, { sp = it }, singleLine = true, label = { Text(stringResource(R.string.p_spoolman)) }, supportingText = { Text(stringResource(R.string.p_spoolman_hint)) })
                 OutlinedTextField(key, { key = it }, singleLine = true, label = { Text(stringResource(R.string.p_key)) })
                 if (canDelete) TextButton(onDelete, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.delete)) }

@@ -59,7 +59,7 @@ class ScreensTest {
         val nm = org.robolectric.Shadows.shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
         fun titles() = nm.allNotifications.map { it.extras.getCharSequence("android.title").toString() }
         settle(4000)
-        assertTrue(titles().toString(), titles().any { it.startsWith("49% · canvas_mount") })
+        assertTrue(titles().toString(), titles().any { it.startsWith("49% · phone_stand") })
         fake.push("print_stats", """{"state":"complete"}""")
         settle(1500)
         assertTrue(titles().toString(), titles().contains("Друк завершено"))
@@ -81,7 +81,7 @@ class ScreensTest {
     }
     @Test fun filesAndPrint() {
         open(tab = 2); shot("3_files")
-        tap("canvas_mount_PETG_2h17m"); settle(1000)
+        tap("phone_stand_PETG"); settle(1000)
         rule.onNodeWithText("Друкувати").assertIsNotEnabled()
         rule.onNode(isToggleable()).performClick(); settle(300)
         rule.onNodeWithText("Друкувати").assertIsEnabled().performClick(); settle(500)
@@ -99,7 +99,7 @@ class ScreensTest {
     }
     @Test fun stockGcodeBlocked() {
         open(tab = 2); fake.gcodeBody = "M8213\n"
-        tap("canvas_mount_PETG_2h17m"); settle(1000)
+        tap("phone_stand_PETG"); settle(1000)
         rule.onNode(isToggleable()).performClick(); settle(300)
         rule.onNodeWithText("Друкувати").assertIsNotEnabled()
     }
