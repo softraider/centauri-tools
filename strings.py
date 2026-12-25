@@ -179,6 +179,15 @@ al_afc|CANVAS error|Помилка CANVAS
 al_shutdown|Klipper stopped during the print|Klipper зупинився під час друку
 al_lost|Lost connection to the printer|Втрачено зв’язок із принтером
 tab_orca|Orca|Orca
+updates|Updates|Оновлення
+up_auto|Update automatically|Оновлювати автоматично
+up_hint|New versions come from the project’s GitHub page. They are installed when the app is closed, never during a print. Before Android 12 you confirm each one.|Нові версії беруться зі сторінки проєкту на GitHub. Встановлюються, коли застосунок згорнуто, і ніколи під час друку. До Android 12 кожне оновлення треба підтвердити.
+up_available|Version %1$s is available|Доступна версія %1$s
+up_now|Update|Оновити
+up_check|Check|Перевірити
+up_version|Version %1$s|Версія %1$s
+up_latest|Version %1$s is the latest|Версія %1$s — найновіша
+up_failed|Update failed: %1$s|Не вдалося оновити: %1$s
 p_orca|OrcaSlicer address|Адреса OrcaSlicer
 p_orca_hint|Needs the OrcaSlicer MCP build with Remote API on. Empty: no Orca tab.|Потрібна збірка OrcaSlicer MCP з увімкненим Remote API. Якщо порожньо, вкладки Orca не буде.
 p_orca_key|OrcaSlicer token|Токен OrcaSlicer

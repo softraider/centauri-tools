@@ -38,6 +38,12 @@ class Prefs(ctx: Context) {
     var monitor: MonitorMode
         get() = MonitorMode.entries.getOrElse(p.getInt("monitor", 1)) { MonitorMode.PRINTING }
         set(v) = p.edit().putInt("monitor", v.ordinal).apply()
+    var autoUpdate: Boolean
+        get() = p.getBoolean("auto_update", true)
+        set(v) = p.edit().putBoolean("auto_update", v).apply()
+    var updateChecked: Long
+        get() = p.getLong("update_checked", 0)
+        set(v) = p.edit().putLong("update_checked", v).apply()
     var starred: Set<String>
         get() = p.getStringSet("starred", emptySet())!!.toSet()
         set(v) = p.edit().putStringSet("starred", v).apply()
@@ -53,6 +59,7 @@ class App : Application() {
     val profile = MutableStateFlow<PrinterProfile?>(null)
     val client = MutableStateFlow<Moonraker?>(null)
     val orca = MutableStateFlow<Orca?>(null)
+    val updater by lazy { Updater(this, scope) }
 
     private var users = 0
 

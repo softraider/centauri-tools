@@ -177,6 +177,15 @@
     <string name="al_shutdown">Klipper stopped during the print</string>
     <string name="al_lost">Lost connection to the printer</string>
     <string name="tab_orca">Orca</string>
+    <string name="updates">Updates</string>
+    <string name="up_auto">Update automatically</string>
+    <string name="up_hint">New versions come from the project’s GitHub page. They are installed when the app is closed, never during a print. Before Android 12 you confirm each one.</string>
+    <string name="up_available">Version %1$s is available</string>
+    <string name="up_now">Update</string>
+    <string name="up_check">Check</string>
+    <string name="up_version">Version %1$s</string>
+    <string name="up_latest">Version %1$s is the latest</string>
+    <string name="up_failed">Update failed: %1$s</string>
     <string name="p_orca">OrcaSlicer address</string>
     <string name="p_orca_hint">Needs the OrcaSlicer MCP build with Remote API on. Empty: no Orca tab.</string>
     <string name="p_orca_key">OrcaSlicer token</string>

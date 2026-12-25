@@ -24,7 +24,7 @@ class OrcaScreenTest {
 
     private fun open(job: String = "standby") {
         fake = FakePrinter(job).start(); orca.start()
-        app.prefs.monitor = MonitorMode.OFF
+        app.prefs.monitor = MonitorMode.OFF; app.prefs.autoUpdate = false
         app.prefs.printers = listOf(PrinterProfile("Centauri Carbon", fake.host, "", "", orca.url, "secret"))
         app.reload(); app.acquire()
         rule.setContent { AppTheme(true) { Root(app, {}) } }
@@ -58,7 +58,7 @@ class OrcaScreenTest {
     /** The sheet lives in its own window, so its look is captured separately. */
     @Test fun printSheetLook() {
         fake = FakePrinter("standby").start(); orca.start()
-        app.prefs.monitor = MonitorMode.OFF
+        app.prefs.monitor = MonitorMode.OFF; app.prefs.autoUpdate = false
         app.prefs.printers = listOf(PrinterProfile("x", fake.host)); app.reload(); app.acquire()
         val m = app.client.value!!
         waitFor("ready") { m.state.value.ready }

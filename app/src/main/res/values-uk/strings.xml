@@ -177,6 +177,15 @@
     <string name="al_shutdown">Klipper зупинився під час друку</string>
     <string name="al_lost">Втрачено зв’язок із принтером</string>
     <string name="tab_orca">Orca</string>
+    <string name="updates">Оновлення</string>
+    <string name="up_auto">Оновлювати автоматично</string>
+    <string name="up_hint">Нові версії беруться зі сторінки проєкту на GitHub. Встановлюються, коли застосунок згорнуто, і ніколи під час друку. До Android 12 кожне оновлення треба підтвердити.</string>
+    <string name="up_available">Доступна версія %1$s</string>
+    <string name="up_now">Оновити</string>
+    <string name="up_check">Перевірити</string>
+    <string name="up_version">Версія %1$s</string>
+    <string name="up_latest">Версія %1$s — найновіша</string>
+    <string name="up_failed">Не вдалося оновити: %1$s</string>
     <string name="p_orca">Адреса OrcaSlicer</string>
     <string name="p_orca_hint">Потрібна збірка OrcaSlicer MCP з увімкненим Remote API. Якщо порожньо, вкладки Orca не буде.</string>
     <string name="p_orca_key">Токен OrcaSlicer</string>

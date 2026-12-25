@@ -207,6 +207,7 @@ class MonitorService : Service() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED && ctx.app.prefs.monitor == MonitorMode.ALWAYS) MonitorService.start(ctx)
+        // An update closes the app, so permanent monitoring has to be started again after it as well.
+        if ((intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) && ctx.app.prefs.monitor == MonitorMode.ALWAYS) MonitorService.start(ctx)
     }
 }

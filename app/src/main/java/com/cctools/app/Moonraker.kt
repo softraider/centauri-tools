@@ -56,6 +56,7 @@ class Moonraker(val base: HttpUrl, private val apiKey: String, private val scope
     val errors = MutableSharedFlow<String>(extraBufferCapacity = 20)
     val filesChanged = MutableStateFlow(0)
     val spoolmanUrl = MutableStateFlow<String?>(null)
+    val uploads = AtomicInteger(0)
 
     private val lock = Any()
     private val status = LinkedHashMap<String, JSONObject>()
@@ -131,7 +132,7 @@ class Moonraker(val base: HttpUrl, private val apiKey: String, private val scope
     }
 
     private suspend fun onOpen() {
-        call("server.connection.identify", JSONObject().put("client_name", "Centauri Tools").put("version", "1.1")
+        call("server.connection.identify", JSONObject().put("client_name", "Centauri Tools").put("version", "1.2")
             .put("type", "mobile").put("url", "http://localhost").apply { if (apiKey.isNotEmpty()) put("api_key", apiKey) })
         scope.launch(Dispatchers.IO) {
             quiet { loadWebcams() }
@@ -343,9 +344,12 @@ class Moonraker(val base: HttpUrl, private val apiKey: String, private val scope
         val mp = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("root", "gcodes")
             .apply { if (dir.isNotEmpty()) addFormDataPart("path", dir) }.addFormDataPart("file", name, body).build()
         val r = request(base.newBuilder().addPathSegments("server/files/upload").build()).post(mp).build()
-        http.newBuilder().readTimeout(5, TimeUnit.MINUTES).writeTimeout(5, TimeUnit.MINUTES).build().newCall(r).execute().use {
-            if (!it.isSuccessful) throw IOException("HTTP ${it.code}")
-        }
+        uploads.incrementAndGet()
+        try {
+            http.newBuilder().readTimeout(5, TimeUnit.MINUTES).writeTimeout(5, TimeUnit.MINUTES).build().newCall(r).execute().use {
+                if (!it.isSuccessful) throw IOException("HTTP ${it.code}")
+            }
+        } finally { uploads.decrementAndGet() }
     }
 
     fun authed(url: HttpUrl): Request = request(url).build()

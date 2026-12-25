@@ -35,6 +35,7 @@ The phone has to be on the same network as the printer (or reach it over a VPN).
 - **History** with totals
 - **Notifications** in the background: print finished, paused, error, CANVAS (AFC) error, Klipper stopped,
   connection lost
+- **Updates** itself from GitHub releases, never during a print
 - Several printers, dark and light theme, **Ukrainian and English**
 
 ### Safety checks for the Centauri Carbon
@@ -62,7 +63,8 @@ python3 strings.py                  # regenerates the English and Ukrainian text
 ```
 
 Kotlin, Jetpack Compose, OkHttp. No analytics, no ads, nothing leaves your network
-except requests to your own printer and Spoolman.
+except requests to your own printer, Spoolman and OrcaSlicer, and the check for new
+versions on GitHub (can be turned off in the settings).
 
 ## Українською
 

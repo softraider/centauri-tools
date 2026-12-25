@@ -24,7 +24,7 @@ class ScreensTest {
 
     private fun open(job: String = "standby", tab: Int = 0, dark: Boolean = true, settings: Boolean = false) {
         fake = FakePrinter(job).start()
-        app.prefs.monitor = MonitorMode.OFF
+        app.prefs.monitor = MonitorMode.OFF; app.prefs.autoUpdate = false
         app.prefs.printers = listOf(PrinterProfile("Centauri Carbon", fake.host))
         app.reload(); app.acquire()
         rule.setContent { AppTheme(dark) { Root(app, {}, tab, settings) } }
@@ -92,7 +92,7 @@ class ScreensTest {
     }
     @Test fun printSheetLook() {
         fake = FakePrinter("standby").start(); fake.gcodeBody = "M729\n"
-        app.prefs.monitor = MonitorMode.OFF
+        app.prefs.monitor = MonitorMode.OFF; app.prefs.autoUpdate = false
         app.prefs.printers = listOf(PrinterProfile("x", fake.host)); app.reload(); app.acquire()
         val m = app.client.value!!
         waitFor("ready") { m.state.value.ready }
@@ -114,7 +114,11 @@ class ScreensTest {
         waitFor("load") { fake.scripts.any { it == "M109 S240\nCHANGE_TOOL LANE=CANVAS_2\nM104 S0" } }
     }
     @Test fun history() { open(tab = 4); settle(800); shot("5_history") }
-    @Test fun settings() { open(settings = true); shot("6_settings") }
+    @Test fun settings() { open(settings = true); shot("6_settings")
+        app.updater.state.value = UpdateState(Release("9.9", "", "", 0, ""))
+        rule.onNode(hasScrollToIndexAction()).performScrollToIndex(2); settle(300); shot("6b_updates")
+        app.updater.state.value = UpdateState()
+    }
     @Test @Config(qualifiers = "en-w360dp-h740dp-notnight-xhdpi", application = App::class) fun englishSmall() { open("printing", dark = false); shot("7_en") }
     @Test fun welcome() {
         app.prefs.printers = emptyList(); app.reload()

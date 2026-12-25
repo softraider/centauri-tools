@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun SettingsScreen(prefs: Prefs, onPrinters: () -> Unit, onLook: () -> Unit, onMonitor: (MonitorMode) -> Unit) {
+fun SettingsScreen(prefs: Prefs, updater: Updater, onPrinters: () -> Unit, onLook: () -> Unit, onMonitor: (MonitorMode) -> Unit) {
     var printers by remember { mutableStateOf(prefs.printers) }
     var selected by remember { mutableIntStateOf(prefs.selected) }
     var edit by remember { mutableStateOf<Int?>(null) }
@@ -50,6 +50,7 @@ fun SettingsScreen(prefs: Prefs, onPrinters: () -> Unit, onLook: () -> Unit, onM
                 Text(stringResource(R.string.mon_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        item { UpdateSection(prefs, updater) }
         item {
             Section(R.string.language) {
                 Options(listOf("" to R.string.as_system, "uk" to R.string.lang_uk, "en" to R.string.lang_en), lang) { lang = it; prefs.lang = it; onLook() }
@@ -69,6 +70,36 @@ fun SettingsScreen(prefs: Prefs, onPrinters: () -> Unit, onLook: () -> Unit, onM
             edit = null
             if (i < 0) save(printers + p, printers.size) else save(printers.mapIndexed { k, old -> if (k == i) p else old }, selected)
         }
+    }
+}
+
+@Composable
+fun UpdateBanner(updater: Updater, u: UpdateState) {
+    val ctx = LocalContext.current
+    Banner(stringResource(R.string.up_available, u.release!!.version), u.error?.let { stringResource(R.string.up_failed, it) } ?: "", error = false) {
+        if (u.progress != null) LinearProgressIndicator({ u.progress }, Modifier.fillMaxWidth().padding(top = 6.dp))
+        else TextButton({ updater.updateNow(ctx) }) { Text(stringResource(R.string.up_now)) }
+    }
+}
+
+@Composable
+private fun UpdateSection(prefs: Prefs, updater: Updater) = Section(R.string.updates) {
+    val u by updater.state.collectAsStateWithLifecycle()
+    var auto by remember { mutableStateOf(prefs.autoUpdate) }
+    val set: (Boolean) -> Unit = { auto = it; prefs.autoUpdate = it }
+    Row(Modifier.fillMaxWidth().clickable { set(!auto) }, verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.up_auto), Modifier.weight(1f)); Switch(auto, set)
+    }
+    Text(stringResource(R.string.up_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (u.release != null) UpdateBanner(updater, u)
+    else Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(when {
+            u.checking -> stringResource(R.string.loading)
+            u.error != null -> stringResource(R.string.up_failed, u.error!!)
+            u.upToDate -> stringResource(R.string.up_latest, updater.current)
+            else -> stringResource(R.string.up_version, updater.current)
+        }, Modifier.weight(1f))
+        TextButton({ updater.checkNow() }, enabled = !u.checking) { Text(stringResource(R.string.up_check)) }
     }
 }
 

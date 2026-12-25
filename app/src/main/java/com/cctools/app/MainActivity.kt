@@ -41,8 +41,8 @@ class MainActivity : ComponentActivity() {
         setContent { AppTheme(dark) { Root(app, onLook = { recreate() }) } }
     }
 
-    override fun onStart() { super.onStart(); app.acquire() }
-    override fun onStop() { super.onStop(); app.release() }
+    override fun onStart() { super.onStart(); app.acquire(); app.updater.auto() }
+    override fun onStop() { super.onStop(); app.release(); if (!isChangingConfigurations) app.updater.onBackground() }
 }
 
 private enum class Tab(val title: Int, val icon: Int) {
@@ -64,6 +64,7 @@ fun Root(app: App, onLook: () -> Unit, startTab: Int = 0, startSettings: Boolean
     val profile by app.profile.collectAsStateWithLifecycle()
     val client by app.client.collectAsStateWithLifecycle()
     val orca by app.orca.collectAsStateWithLifecycle()
+    val update by app.updater.state.collectAsStateWithLifecycle()
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(startTab) }
     var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(startSettings) }
     var stop by remember { mutableStateOf(false) }
@@ -116,11 +117,12 @@ fun Root(app: App, onLook: () -> Unit, startTab: Int = 0, startSettings: Boolean
     ) { pad ->
         Box(Modifier.padding(pad).consumeWindowInsets(pad).imePadding()) {
             when {
-                settings -> SettingsScreen(app.prefs, { app.reload() }, onLook) {
+                settings -> SettingsScreen(app.prefs, app.updater, { app.reload() }, onLook) {
                     if (it == MonitorMode.ALWAYS || (it == MonitorMode.PRINTING && s.active)) MonitorService.start(ctx)
                 }
                 m == null -> Welcome { p -> app.prefs.printers = listOf(p); app.prefs.selected = 0; app.reload() }
                 else -> Column {
+                    if (update.release != null && !s.active) Box(Modifier.padding(12.dp, 12.dp, 12.dp, 0.dp)) { UpdateBanner(app.updater, update) }
                     if (s.conn == Conn.OFFLINE || s.conn == Conn.CONNECTING) Box(Modifier.padding(12.dp, 12.dp, 12.dp, 0.dp)) {
                         Banner(stringResource(R.string.no_link, profile?.host ?: ""), stringResource(R.string.no_link_text), error = false)
                     }
