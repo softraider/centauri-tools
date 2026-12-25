@@ -12,7 +12,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
-data class PrinterProfile(val name: String, val host: String, val apiKey: String = "", val spoolman: String = "")
+data class PrinterProfile(val name: String, val host: String, val apiKey: String = "", val spoolman: String = "", val orca: String = "", val orcaKey: String = "")
 
 enum class MonitorMode { OFF, PRINTING, ALWAYS }
 
@@ -21,10 +21,10 @@ class Prefs(ctx: Context) {
 
     var printers: List<PrinterProfile>
         get() = p.getString("printers", null)?.let { s ->
-            JSONArray(s).objects().map { PrinterProfile(it.str("name"), it.str("host"), it.str("key"), it.str("spoolman")) }
+            JSONArray(s).objects().map { PrinterProfile(it.str("name"), it.str("host"), it.str("key"), it.str("spoolman"), it.str("orca"), it.str("orca_key")) }
         } ?: emptyList()
         set(v) = p.edit().putString("printers", JSONArray(v.map {
-            JSONObject().put("name", it.name).put("host", it.host).put("key", it.apiKey).put("spoolman", it.spoolman)
+            JSONObject().put("name", it.name).put("host", it.host).put("key", it.apiKey).put("spoolman", it.spoolman).put("orca", it.orca).put("orca_key", it.orcaKey)
         }).toString()).apply()
     var selected: Int
         get() = p.getInt("selected", 0)
@@ -52,6 +52,7 @@ class App : Application() {
     lateinit var prefs: Prefs
     val profile = MutableStateFlow<PrinterProfile?>(null)
     val client = MutableStateFlow<Moonraker?>(null)
+    val orca = MutableStateFlow<Orca?>(null)
 
     private var users = 0
 
@@ -69,6 +70,8 @@ class App : Application() {
         client.value?.stop()
         profile.value = pr
         client.value = pr?.let { p -> parseBase(p.host)?.let { Moonraker(it, p.apiKey, scope) } }
+        orca.value?.close()
+        orca.value = pr?.let { p -> parseBase(p.orca)?.let { Orca(it, p.orcaKey, java.io.File(cacheDir, "orca")) } }
         if (users > 0) client.value?.start()
     }
 

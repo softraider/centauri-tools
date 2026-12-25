@@ -88,6 +88,8 @@ fun PrinterDialog(p: PrinterProfile?, canDelete: Boolean, onDismiss: () -> Unit,
     var host by remember { mutableStateOf(p?.host ?: "") }
     var key by remember { mutableStateOf(p?.apiKey ?: "") }
     var sp by remember { mutableStateOf(p?.spoolman ?: "") }
+    var orca by remember { mutableStateOf(p?.orca ?: "") }
+    var orcaKey by remember { mutableStateOf(p?.orcaKey ?: "") }
     val hostOk = parseBase(host) != null
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -98,11 +100,13 @@ fun PrinterDialog(p: PrinterProfile?, canDelete: Boolean, onDismiss: () -> Unit,
                 OutlinedTextField(host, { host = it }, singleLine = true, label = { Text(stringResource(R.string.p_host)) }, isError = host.isNotEmpty() && !hostOk, placeholder = { Text("192.168.1.50") })
                 OutlinedTextField(sp, { sp = it }, singleLine = true, label = { Text(stringResource(R.string.p_spoolman)) }, supportingText = { Text(stringResource(R.string.p_spoolman_hint)) })
                 OutlinedTextField(key, { key = it }, singleLine = true, label = { Text(stringResource(R.string.p_key)) })
+                OutlinedTextField(orca, { orca = it }, singleLine = true, label = { Text(stringResource(R.string.p_orca)) }, isError = orca.isNotBlank() && parseBase(orca) == null, placeholder = { Text("192.168.1.60:13131") }, supportingText = { Text(stringResource(R.string.p_orca_hint)) })
+                if (orca.isNotBlank()) OutlinedTextField(orcaKey, { orcaKey = it }, singleLine = true, label = { Text(stringResource(R.string.p_orca_key)) }, supportingText = { Text(stringResource(R.string.p_orca_key_hint)) })
                 if (canDelete) TextButton(onDelete, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.delete)) }
             }
         },
         confirmButton = {
-            TextButton({ onSave(PrinterProfile(name.trim().ifEmpty { host.trim() }, host.trim(), key.trim(), sp.trim())) }, enabled = hostOk) { Text(stringResource(R.string.save)) }
+            TextButton({ onSave(PrinterProfile(name.trim().ifEmpty { host.trim() }, host.trim(), key.trim(), sp.trim(), orca.trim(), orcaKey.trim())) }, enabled = hostOk && (orca.isBlank() || parseBase(orca) != null)) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.back)) } },
     )

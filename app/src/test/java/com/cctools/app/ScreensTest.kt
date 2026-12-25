@@ -45,6 +45,9 @@ class ScreensTest {
 
     @Test fun dashboardPrinting() {
         open("printing"); shot("1_dashboard")
+        rule.onNodeWithText("Світло в камері").performClick()
+        waitFor("light") { fake.scripts.contains("SET_LED LED=case WHITE=0") }
+        rule.onNodeWithText("2.2 мм³/с").assertExists(); rule.onNodeWithText("8.12 м").assertExists()
         tap("Скасувати"); shot("1c_cancel")
         assertFalse(fake.calls.contains("printer.print.cancel"))
         tap("Скасувати")

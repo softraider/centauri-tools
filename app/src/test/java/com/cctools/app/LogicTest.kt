@@ -37,8 +37,25 @@ class LogicTest {
         assertNull(s.lanes[2].spoolId)
         assertFalse(s.macros.contains("_CG28"))
         assertTrue(s.leds.first { it.name == "case" }.on)
+        assertEquals(31.2, s.velocity, 1e-6)
+        assertEquals(2.2, s.volumetric, 0.01)
+        assertEquals(3300.0, s.totalDuration, 0.0)
+        assertEquals(2.28 * 3600 - 3000, s.slicerLeft!!, 0.01)
         assertTrue(s.remaining!! in 3000.0..6000.0)
         waitFor("spoolman") { m.spoolmanUrl.value != null }
+    }
+
+    /** Numbers of a real print, compared with what Mainsail showed at that moment: estimate 4:02:08, slicer 2:28:12, finish in 3:30:49. */
+    @Test fun timesMatchMainsail() {
+        // Mainsail averages the file and the filament extrapolation; this progress gives its 4:02:08 for 2.20 m of 23.0 m.
+        val byFilament = 1666 / (2200.0 / 23008.77) - 1666
+        val progress = 1666 / (2 * 14528 - byFilament + 1666)
+        val (t, all) = timeLeft(progress, 1666.0, 2200.0, 23008.77, 10558.0)
+        assertEquals(14528.0, t.estimate!!, 1.0)
+        assertEquals(8892.0, t.slicer!!, 0.0)
+        assertEquals(12649.0, all!!, 2.0)
+        assertEquals(100.0, timeLeft(0.0, 0.0, 0.0, 0.0, 100.0).second!!, 0.0)
+        assertNull(timeLeft(0.0, 0.0, 0.0, 0.0, 0.0).second)
     }
 
     @Test fun mergesPartialUpdates() {

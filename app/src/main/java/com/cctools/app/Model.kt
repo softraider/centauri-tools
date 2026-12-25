@@ -35,6 +35,8 @@ data class PrinterState(
     val printDuration: Double = 0.0,
     val remaining: Double? = null,
     val filamentUsed: Double = 0.0,
+    val totalDuration: Double = 0.0, val estimate: Double? = null, val slicerLeft: Double? = null,
+    val velocity: Double = 0.0, val volumetric: Double = 0.0,
     val heaters: List<Heater> = emptyList(),
     val fans: List<Fan> = emptyList(),
     val leds: List<Led> = emptyList(),
@@ -75,7 +77,7 @@ fun prettyName(s: String) = s.replace('_', ' ').replaceFirstChar { it.uppercase(
 fun wantedObjects(all: List<String>): List<String> {
     val fixed = setOf(
         "webhooks", "print_stats", "virtual_sdcard", "toolhead", "gcode_move", "extruder", "heater_bed",
-        "idle_timeout", "exclude_object", "fan", "AFC",
+        "idle_timeout", "exclude_object", "fan", "AFC", "motion_report",
     )
     val prefixes = listOf("fan_generic ", "heater_fan ", "temperature_fan ", "temperature_sensor ", "heater_generic ", "led ")
     return all.filter { o -> o in fixed || prefixes.any { o.startsWith(it) } || isLane(o) }
@@ -98,15 +100,27 @@ fun parseMeta(file: String, m: JSONObject): JobMeta {
     )
 }
 
-fun estimateRemaining(progress: Double, printed: Double, estimated: Double): Double? {
-    val p = progress.coerceIn(0.0, 1.0)
-    val byFile = if (p > 0.01 && printed > 30) printed / p - printed else null
-    val bySlicer = if (estimated > 0) max(0.0, estimated - printed) else null
-    return when {
-        byFile != null && bySlicer != null -> bySlicer * (1 - p) + byFile * p
-        else -> bySlicer ?: byFile
+/** Time left in seconds, worked out the way Mainsail does it, so the app and the web page show the same numbers. */
+data class TimeLeft(val estimate: Double?, val slicer: Double?) {
+    /** Mainsail's finish time weighs file progress, filament and slicer equally; [parts] is how many of the first two are known. */
+    fun combined(parts: Int): Double? = when {
+        estimate != null && slicer != null -> (estimate * parts + slicer) / (parts + 1)
+        else -> estimate ?: slicer
     }
 }
+
+fun timeLeft(progress: Double, printed: Double, usedMm: Double, totalMm: Double, slicerTotal: Double): Pair<TimeLeft, Double?> {
+    fun by(done: Double) = if (printed > 0 && done > 0) max(0.0, printed / done.coerceAtMost(1.0) - printed) else null
+    val known = listOfNotNull(by(progress), if (totalMm > 0) by(usedMm / totalMm) else null)
+    val slicer = if (slicerTotal > 0) max(0.0, slicerTotal - printed) else null
+    // In the first seconds the extrapolations swing by hours, so only the slicer is used until then.
+    val steady = known.isNotEmpty() && (progress > 0.005 || slicer == null)
+    val t = TimeLeft(if (steady) known.average() else null, slicer)
+    return t to t.combined(known.size)
+}
+
+/** Area of 1.75 mm filament: turns extruder speed into volumetric flow. */
+private const val FILAMENT_AREA = Math.PI * 1.75 * 1.75 / 4
 
 /** Builds the typed state from merged Klipper status objects. */
 fun buildState(conn: Conn, message: String, o: Map<String, JSONObject>, all: List<String>, meta: JobMeta?): PrinterState {
@@ -165,12 +179,15 @@ fun buildState(conn: Conn, message: String, o: Map<String, JSONObject>, all: Lis
     fans.sortBy { if (it.key == "fan") 0 else if (it.settable) 1 else 2 }
     lanes.sortBy { it.name }
 
+    val used = ps.dbl("filament_used")
+    val (left, combined) = if (job == "printing" || job == "paused") timeLeft(progress, printed, used, m?.filamentMm ?: 0.0, m?.estimated ?: 0.0) else TimeLeft(null, null) to null
+    val motion = o["motion_report"] ?: JSONObject()
     val afc = o["AFC"]
     val ex = o["exclude_object"]
     return PrinterState(
         conn, message, job, file, ps.str("message"), layer, layers, progress, printed,
-        if (job == "printing" || job == "paused") estimateRemaining(progress, printed, m?.estimated ?: 0.0) else null,
-        ps.dbl("filament_used"), heaters, fans, leds,
+        combined, used, ps.dbl("total_duration"), left.estimate, left.slicer,
+        motion.dbl("live_velocity"), max(0.0, motion.dbl("live_extruder_velocity") * FILAMENT_AREA), heaters, fans, leds,
         pos?.optDouble(0, 0.0) ?: 0.0, pos?.optDouble(1, 0.0) ?: 0.0, z, th.str("homed_axes"),
         gm.dbl("speed_factor", 1.0), gm.dbl("extrude_factor", 1.0), gm.optJSONArray("homing_origin")?.optDouble(2, 0.0) ?: 0.0,
         o["idle_timeout"]?.str("state") == "Printing",

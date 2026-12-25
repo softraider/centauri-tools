@@ -61,11 +61,7 @@ fun FilamentScreen(m: Moonraker, s: PrinterState, spoolman: String, toast: (Stri
             }
         }
     }
-    pickFor?.let { l ->
-        AlertDialog({ pickFor = null }, { TextButton({ pickFor = null }) { Text(stringResource(R.string.back)) } },
-            title = { Text(stringResource(R.string.spool_for, l.name)) },
-            text = { LazyColumn { items(spools ?: emptyList()) { sp -> SpoolRow(sp) { pickFor = null; m.gcode("SET_SPOOL_ID LANE=${l.name} SPOOL_ID=${sp.id}") } } } })
-    }
+    pickFor?.let { l -> SpoolPicker(m, l, spools ?: emptyList()) { pickFor = null } }
     edit?.let { sp ->
         NumberDialog(stringResource(R.string.remaining_for, "#${sp.id} ${sp.name}"), (sp.remaining ?: sp.initial).roundToInt().toString(), stringResource(R.string.unit_g), maxOf(sp.initial, 5000.0), onDismiss = { edit = null }) { g ->
             scope.launch {
@@ -85,8 +81,16 @@ fun FilamentScreen(m: Moonraker, s: PrinterState, spoolman: String, toast: (Stri
     }
 }
 
+/** Links a Spoolman spool to a CANVAS lane; the lane then heats to that spool's temperature. */
 @Composable
-private fun Swatch(hex: String, size: Dp) = Box(
+fun SpoolPicker(m: Moonraker, l: Lane, spools: List<Spool>, onDismiss: () -> Unit) = AlertDialog(
+    onDismiss, { TextButton(onDismiss) { Text(stringResource(R.string.back)) } },
+    title = { Text(stringResource(R.string.spool_for, l.name)) },
+    text = { LazyColumn { items(spools) { sp -> SpoolRow(sp) { onDismiss(); m.gcode("SET_SPOOL_ID LANE=${l.name} SPOOL_ID=${sp.id}") } } } },
+)
+
+@Composable
+fun Swatch(hex: String, size: Dp) = Box(
     Modifier.size(size).background(parseColor(hex) ?: MaterialTheme.colorScheme.surfaceVariant, CircleShape).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
 )
 

@@ -52,6 +52,11 @@ layer|Layer|Шар
 printed_time|Elapsed|Минуло
 remaining|Left|Лишилось
 finish|Finish|Кінець
+estimate|Estimate|Оцінка
+by_slicer|Slicer|Слайсер
+total_time|Total|Всього
+unit_mms|mm/s|мм/с
+unit_mm3s|mm³/s|мм³/с
 pause|Pause|Пауза
 resume|Resume|Продовжити
 pause_q|Pause the print?|Поставити друк на паузу?
@@ -73,7 +78,7 @@ tuning|Tuning|Підлаштування
 speed|Speed|Швидкість
 flow|Flow|Потік
 z_offset|Z offset, mm|Зсув Z, мм
-fans_light|Fans and light|Вентилятори і світло
+fans|Fans|Вентилятори
 fan_part|Part cooling|Обдув деталі
 fan_aux|Auxiliary fan|Додатковий обдув
 fan_case|Exhaust fan|Витяжка
@@ -173,6 +178,37 @@ al_cancelled|Print cancelled|Друк скасовано
 al_afc|CANVAS error|Помилка CANVAS
 al_shutdown|Klipper stopped during the print|Klipper зупинився під час друку
 al_lost|Lost connection to the printer|Втрачено зв’язок із принтером
+tab_orca|Orca|Orca
+p_orca|OrcaSlicer address|Адреса OrcaSlicer
+p_orca_hint|Needs the OrcaSlicer MCP build with Remote API on. Empty: no Orca tab.|Потрібна збірка OrcaSlicer MCP з увімкненим Remote API. Якщо порожньо, вкладки Orca не буде.
+p_orca_key|OrcaSlicer token|Токен OrcaSlicer
+p_orca_key_hint|OrcaSlicer: Preferences, Remote API|В OrcaSlicer: Preferences, Remote API
+o_offline|OrcaSlicer is not answering|OrcaSlicer не відповідає
+o_token|OrcaSlicer refused the token. Check it in the printer settings.|OrcaSlicer не прийняв токен. Перевірте його в налаштуваннях принтера.
+o_untitled|Untitled project|Проєкт без назви
+o_unsaved|The project has unsaved changes in Orca|У проєкті Orca є незбережені зміни
+o_plate|Plate %1$d|Стіл %1$d
+o_empty|This plate is empty|Цей стіл порожній
+o_filament|Filament|Філамент
+o_lane|CANVAS lane|Доріжка CANVAS
+o_multi|This plate uses several filaments: %1$s. Lanes are taken in the same order.|На цьому столі кілька філаментів: %1$s. Доріжки беруться в тому ж порядку.
+o_slice|Slice|Нарізати
+o_slicing|Slicing… %1$d%%|Нарізка… %1$d%%
+o_not_sliced|Not sliced yet|Ще не нарізано
+o_print|Print…|Друкувати…
+o_print_q|Print plate %1$d?|Друкувати стіл %1$d?
+o_send_only|Only send the file|Лише надіслати файл
+o_fetching|Getting the G-code…|Отримую G-code…
+o_sending|Sending to the printer… %1$d%%|Надсилаю на принтер… %1$d%%
+o_sent|Sent: %1$s|Надіслано: %1$s
+o_started|Print started|Друк запущено
+o_changed|The plate changed in Orca meanwhile. Nothing was sent.|Стіл в Orca тим часом змінився. Нічого не надіслано.
+o_bad_gcode|The lane cannot be changed in this G-code. Nothing was sent.|У цьому G-code не можна змінити доріжку. Нічого не надіслано.
+o_not_free|The file is sent, but the printer is no longer free, so the print was not started.|Файл надіслано, але принтер уже зайнятий, тому друк не запущено.
+o_lane_empty|%1$s is empty|%1$s порожня
+o_lane_mismatch|%1$s holds %2$s, but the plate is sliced for %3$s|У %1$s стоїть %2$s, а стіл нарізано під %3$s
+o_lane_nospool|%1$s has no spool linked, so the CANVAS may load it at the wrong temperature|До %1$s не прив’язано котушку, тож CANVAS може подати філамент не за тієї температури
+o_anyway|Print anyway|Усе одно друкувати
 """
 import html, pathlib
 root = pathlib.Path(__file__).parent / "app/src/main/res"

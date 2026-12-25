@@ -41,6 +41,7 @@ class FakePrinter(var job: String = "printing") {
         "fan" to """{"speed":0.6}""", "fan_generic aux_fan" to """{"speed":0.3}""", "fan_generic case_fan" to """{"speed":0}""",
         "heater_fan extruder" to """{"speed":1}""", "temperature_fan mainboard" to """{"speed":0.5,"temperature":44.1}""",
         "temperature_sensor chamber" to """{"temperature":38.2}""", "temperature_sensor mcu_bed" to """{"temperature":41.0}""",
+        "motion_report" to """{"live_velocity":31.2,"live_extruder_velocity":0.915}""",
         "led case" to """{"color_data":[[0,0,0,1]]}""", "led hotend" to """{"color_data":[[0,0,0,0]]}""",
         "AFC" to """{"error_state":false,"current_load":"CANVAS_1","current_state":"Idle","message":{"message":"","type":""}}""",
         "AFC_canvas_lane CANVAS_1" to """{"map":"T0","prep":true,"load":true,"tool_loaded":true,"material":"PETG","color":"#FF9800","spool_id":1,"weight":2100,"extruder_temp":245,"status":"Tooled"}""",

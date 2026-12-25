@@ -51,7 +51,11 @@ private enum class Tab(val title: Int, val icon: Int) {
     FILES(R.string.tab_files, R.drawable.ic_folder),
     FILAMENT(R.string.tab_filament, R.drawable.ic_album),
     HISTORY(R.string.tab_history, R.drawable.ic_history),
+    ORCA(R.string.tab_orca, R.drawable.ic_layers),
 }
+
+/** Bottom bar order; the Orca tab is there only when its address is set. */
+private fun tabs(orca: Boolean) = listOfNotNull(Tab.PRINTER, Tab.CONTROL, if (orca) Tab.ORCA else null, Tab.FILES, Tab.FILAMENT, Tab.HISTORY)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,6 +63,7 @@ fun Root(app: App, onLook: () -> Unit, startTab: Int = 0, startSettings: Boolean
     val ctx = LocalContext.current
     val profile by app.profile.collectAsStateWithLifecycle()
     val client by app.client.collectAsStateWithLifecycle()
+    val orca by app.orca.collectAsStateWithLifecycle()
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(startTab) }
     var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(startSettings) }
     var stop by remember { mutableStateOf(false) }
@@ -102,8 +107,8 @@ fun Root(app: App, onLook: () -> Unit, startTab: Int = 0, startSettings: Boolean
         },
         bottomBar = {
             if (!settings && m != null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                Tab.entries.forEachIndexed { i, t ->
-                    NavigationBarItem(i == tab, { tab = i }, { Ic(t.icon) }, label = { Text(stringResource(t.title), maxLines = 1, fontSize = 11.sp) })
+                tabs(orca != null).forEach { t ->
+                    NavigationBarItem(t.ordinal == tab, { tab = t.ordinal }, { Ic(t.icon) }, label = { Text(stringResource(t.title), maxLines = 1, softWrap = false, fontSize = if (orca != null) 10.sp else 11.sp, letterSpacing = 0.sp) })
                 }
             }
         },
@@ -125,6 +130,7 @@ fun Root(app: App, onLook: () -> Unit, startTab: Int = 0, startSettings: Boolean
                         Tab.FILES -> FilesScreen(m, s, toast) { tab = 0 }
                         Tab.FILAMENT -> FilamentScreen(m, s, spoolman, toast)
                         Tab.HISTORY -> HistoryScreen(m, s)
+                        Tab.ORCA -> orca?.let { OrcaScreen(it, m, s, spoolman, toast) { tab = 0 } } ?: DashboardScreen(m, s)
                     }
                 }
             }

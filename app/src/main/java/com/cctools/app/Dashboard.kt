@@ -42,11 +42,29 @@ fun DashboardScreen(m: Moonraker, s: PrinterState) {
         }
         if (s.ready && s.afcError) item { Banner(stringResource(R.string.al_afc), s.afcMessage) }
         if (s.ready && s.job == "error") item { Banner(stringResource(R.string.st_error), s.jobMessage) }
-        cams.firstOrNull { it.stream.isNotEmpty() }?.let { cam -> item(key = "cam") { CameraView(m, cam) } }
+        val cam = cams.firstOrNull { it.stream.isNotEmpty() }
+        if (cam != null || s.leds.isNotEmpty()) item(key = "cam") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (cam != null) CameraView(m, cam)
+                if (s.leds.isNotEmpty()) LightButtons(m, s)
+            }
+        }
         item { JobCard(m, s) }
         if (s.heaters.isNotEmpty()) item { TempCard(m, s, temps) }
         if (s.ready) item { TuneCard(m, s) }
-        if (s.fans.isNotEmpty() || s.leds.isNotEmpty()) item { FanCard(m, s) }
+        if (s.fans.any { it.settable }) item { FanCard(m, s) }
+    }
+}
+
+/** One toggle per light, right under the picture they change. */
+@Composable
+private fun LightButtons(m: Moonraker, s: PrinterState) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    s.leds.forEach { l ->
+        FilterChip(
+            l.on, { m.gcode("SET_LED LED=${l.name} WHITE=${if (l.on) 0 else 1}") },
+            { Text(when (l.name) { "case" -> stringResource(R.string.led_case); "hotend" -> stringResource(R.string.led_hotend); else -> prettyName(l.name) }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            Modifier.weight(1f).height(44.dp), enabled = s.ready, leadingIcon = { Ic(R.drawable.ic_lightbulb, tint = if (l.on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline) },
+        )
     }
 }
 
@@ -70,6 +88,16 @@ private fun JobCard(m: Moonraker, s: PrinterState) {
                 Stat(R.string.printed_time, duration(ctx, s.printDuration), Modifier.weight(1f))
                 Stat(R.string.remaining, s.remaining?.let { duration(ctx, it) } ?: "—", Modifier.weight(1f))
                 Stat(R.string.finish, s.remaining?.let { clock(it) } ?: "—", Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth()) {
+                Stat(R.string.speed, "${fmt(s.velocity, 0)} ${stringResource(R.string.unit_mms)}", Modifier.weight(1f))
+                Stat(R.string.flow, "${fmt(s.volumetric)} ${stringResource(R.string.unit_mm3s)}", Modifier.weight(1f))
+                Stat(R.string.t_filament, "${fmt(s.filamentUsed / 1000, 2)} ${stringResource(R.string.unit_m)}", Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth()) {
+                Stat(R.string.estimate, s.estimate?.let { duration(ctx, it) } ?: "—", Modifier.weight(1f))
+                Stat(R.string.by_slicer, s.slicerLeft?.let { duration(ctx, it) } ?: "—", Modifier.weight(1f))
+                Stat(R.string.total_time, duration(ctx, s.totalDuration), Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (s.paused) Button({ m.send("printer.print.resume") }, Modifier.weight(1f), enabled = s.ready) {
@@ -261,13 +289,7 @@ fun ValueSlider(label: String, value: Double, range: ClosedFloatingPointRange<Fl
 }
 
 @Composable
-private fun FanCard(m: Moonraker, s: PrinterState) = Section(R.string.fans_light) {
-    s.leds.forEach { l ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(when (l.name) { "case" -> stringResource(R.string.led_case); "hotend" -> stringResource(R.string.led_hotend); else -> prettyName(l.name) }, Modifier.weight(1f))
-            Switch(l.on, { m.gcode("SET_LED LED=${l.name} WHITE=${if (it) 1 else 0}") }, enabled = s.ready)
-        }
-    }
+private fun FanCard(m: Moonraker, s: PrinterState) = Section(R.string.fans) {
     s.fans.filter { it.settable }.forEach { f ->
         ValueSlider(
             when (f.name) { "fan" -> stringResource(R.string.fan_part); "aux_fan" -> stringResource(R.string.fan_aux); "case_fan" -> stringResource(R.string.fan_case); else -> prettyName(f.name) },

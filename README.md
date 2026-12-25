@@ -29,6 +29,9 @@ The phone has to be on the same network as the printer (or reach it over a VPN).
 - **Files**: thumbnails, folders, search, upload G-code from the phone, start a print
 - **Filament**: CANVAS / AFC lanes (load, remove, assign a spool) and [Spoolman](https://github.com/Donkie/Spoolman)
   spools with remaining weight
+- **Orca** (optional): plates of the project open in OrcaSlicer with a picture, time and grams; pick the filament
+  and the CANVAS lane, slice, print. Needs the [OrcaSlicer MCP build](https://github.com/MaxEllis/OrcaSlicer/releases)
+  with Remote API on; enter its address and token in the printer settings
 - **History** with totals
 - **Notifications** in the background: print finished, paused, error, CANVAS (AFC) error, Klipper stopped,
   connection lost
