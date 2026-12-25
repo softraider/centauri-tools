@@ -48,7 +48,10 @@ class FakePrinter(var job: String = "printing") {
         "AFC_canvas_lane CANVAS_2" to """{"map":"T1","prep":true,"load":true,"tool_loaded":false,"material":"PETG","color":"#1E66D0","spool_id":2,"weight":900,"extruder_temp":null,"status":"Loaded"}""",
         "AFC_canvas_lane CANVAS_3" to """{"map":"T2","prep":false,"load":false,"tool_loaded":false,"material":"","color":"","spool_id":null,"weight":0}""",
         "AFC_canvas_lane CANVAS_4" to """{"map":"T3","prep":true,"load":true,"tool_loaded":false,"material":"PLA","color":"#F0F0F0","spool_id":null,"weight":0}""",
-    ).toMutableMap()
+    ).toMutableMap().apply {
+        // The real printer lists every lane three times
+        for (n in 1..4) for (t in listOf("AFC_lane", "AFC_stepper")) put("$t CANVAS_$n", getValue("AFC_canvas_lane CANVAS_$n"))
+    }
 
     private val extra = listOf("gcode_macro PRINT_START", "gcode_macro CLEAN_NOZZLE", "gcode_macro MOVE_TO_TRAY", "gcode_macro _CG28", "gcode_macro PURGE", "configfile", "AFC_hub toolhead_4way_hub", "AFC_canvas CANVAS_1")
     private fun meta(name: String, h: Double) = JSONObject(

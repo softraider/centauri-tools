@@ -132,7 +132,7 @@ class Moonraker(val base: HttpUrl, private val apiKey: String, private val scope
     }
 
     private suspend fun onOpen() {
-        call("server.connection.identify", JSONObject().put("client_name", "Centauri Tools").put("version", "1.2")
+        call("server.connection.identify", JSONObject().put("client_name", "Centauri Tools").put("version", "1.3")
             .put("type", "mobile").put("url", "http://localhost").apply { if (apiKey.isNotEmpty()) put("api_key", apiKey) })
         scope.launch(Dispatchers.IO) {
             quiet { loadWebcams() }

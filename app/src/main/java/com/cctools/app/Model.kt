@@ -80,7 +80,9 @@ fun wantedObjects(all: List<String>): List<String> {
         "idle_timeout", "exclude_object", "fan", "AFC", "motion_report",
     )
     val prefixes = listOf("fan_generic ", "heater_fan ", "temperature_fan ", "temperature_sensor ", "heater_generic ", "led ")
-    return all.filter { o -> o in fixed || prefixes.any { o.startsWith(it) } || isLane(o) }
+    // AFC reports the same lane under several types (AFC_lane, AFC_stepper, AFC_canvas_lane); one of them is enough.
+    val lanes = all.filter(::isLane).distinctBy { it.substringAfter(' ') }.toSet()
+    return all.filter { o -> o in fixed || prefixes.any { o.startsWith(it) } || o in lanes }
 }
 
 private fun isLane(o: String): Boolean {
